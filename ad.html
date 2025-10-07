@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>System Info with Edit & Delete</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f0f4f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: start;
+      min-height: 100vh;
+      padding-top: 40px;
+    }
+    .container {
+      background: white;
+      padding: 25px 35px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      width: 400px;
+      margin-bottom: 30px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 15px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    button {
+      width: 100%;
+      margin-top: 15px;
+      padding: 10px;
+      background: #007bff;
+      border: none;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      border-collapse: collapse;
+      width: 90%;
+      max-width: 800px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+    .action-btn {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      margin: 2px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .delete-btn {
+      background: #dc3545;
+    }
+    .action-btn:hover {
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>System Information Form</h2>
+    <label>System No:</label>
+    <input type="text" id="systemNo" placeholder="Enter system number">
+
+    <label>OS Version:</label>
+    <input type="text" id="osVersion" placeholder="Enter OS version">
+
+    <label>Processor:</label>
+    <input type="text" id="processor" placeholder="Enter processor info">
+
+    <label>RAM (GB):</label>
+    <input type="text" id="ram" placeholder="Enter RAM size">
+
+    <label>Storage (GB):</label>
+    <input type="text" id="storage" placeholder="Enter storage size">
+
+    <button id="addBtn">Add / Update</button>
+    <button id="saveExcel">Save to Excel</button>
+  </div>
+
+  <table id="dataTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>System No</th>
+        <th>OS Version</th>
+        <th>Processor</th>
+        <th>RAM (GB)</th>
+        <th>Storage (GB)</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- SheetJS Library -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <script>
+    const table = document.getElementById("dataTable");
+    const tbody = table.querySelector("tbody");
+    const dataList = [];
+    let editIndex = -1;
+
+    const clearForm = () => {
+      document.getElementById("systemNo").value = "";
+      document.getElementById("osVersion").value = "";
+      document.getElementById("processor").value = "";
+      document.getElementById("ram").value = "";
+      document.getElementById("storage").value = "";
+    };
+
+    const renderTable = () => {
+      tbody.innerHTML = "";
+      dataList.forEach((data, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${data.systemNo}</td>
+          <td>${data.osVersion}</td>
+          <td>${data.processor}</td>
+          <td>${data.ram}</td>
+          <td>${data.storage}</td>
+          <td>
+            <button class="action-btn" onclick="editRow(${index})">Edit</button>
+            <button class="action-btn delete-btn" onclick="deleteRow(${index})">Delete</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+      table.style.display = dataList.length ? "table" : "none";
+    };
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+      const systemNo = document.getElementById("systemNo").value.trim();
+      const osVersion = document.getElementById("osVersion").value.trim();
+      const processor = document.getElementById("processor").value.trim();
+      const ram = document.getElementById("ram").value.trim();
+      const storage = document.getElementById("storage").value.trim();
+
+      if (!systemNo || !osVersion || !processor || !ram || !storage) {
+        alert("Please fill all fields!");
+        return;
+      }
+
+      const record = { systemNo, osVersion, processor, ram, storage };
+
+      if (editIndex === -1) {
+        // Add new record
+        dataList.push(record);
+      } else {
+        // Update existing record
+        dataList[editIndex] = record;
+        editIndex = -1;
+        document.getElementById("addBtn").innerText = "Add / Update";
+      }
+
+      clearForm();
+      renderTable();
+    });
+
+    // Expose functions globally for buttons
+    window.editRow = (index) => {
+      const data = dataList[index];
+      document.getElementById("systemNo").value = data.systemNo;
+      document.getElementById("osVersion").value = data.osVersion;
+      document.getElementById("processor").value = data.processor;
+      document.getElementById("ram").value = data.ram;
+      document.getElementById("storage").value = data.storage;
+      editIndex = index;
+      document.getElementById("addBtn").innerText = "Update Record";
+    };
+
+    window.deleteRow = (index) => {
+      if (confirm("Are you sure you want to delete this record?")) {
+        dataList.splice(index, 1);
+        renderTable();
+      }
+    };
+
+    document.getElementById("saveExcel").addEventListener("click", () => {
+      if (dataList.length === 0) {
+        alert("No data to save!");
+        return;
+      }
+
+      const worksheetData = [
+        ["System No", "OS Version", "Processor", "RAM (GB)", "Storage (GB)"],
+        ...dataList.map(d => [d.systemNo, d.osVersion, d.processor, d.ram, d.storage])
+      ];
+
+      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, "System Data");
+
+      XLSX.writeFile(workbook, "system_data.xlsx");
+    });
+  </script>
+
+</body>
+</html>
