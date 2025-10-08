@@ -1,229 +1,288 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>System Info with Edit & Delete</title>
-  <style>
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: #f0f4f8;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: start;
-      min-height: 100vh;
-      padding-top: 40px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Info - Luxury Colors</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    background: linear-gradient(135deg, #000000, #555555, #ff6600);
+    color: #ff6600;
+  }
+
+  .container {
+    background: #000000;
+    border: 2px solid #ff6600;
+    border-radius: 15px;
+    padding: 25px;
+    margin-top: 50px;
+  }
+
+  h2 {
+    color: #ff6600;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  label {
+    color: #888888;
+    font-weight: 600;
+  }
+
+  input.form-control, textarea.form-control {
+    background: #222222;
+    border: 1px solid #555555;
+    color: #ff6600;
+    border-radius: 8px;
+  }
+
+  input.form-control::placeholder,
+  textarea.form-control::placeholder {
+    color: #888888;
+  }
+
+  .btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: 0.3s;
+    color: #000000;
+  }
+
+  .btn-add {
+    background-color: #ff6600;
+    border: 1px solid #ff6600;
+  }
+
+  .btn-add:hover {
+    background-color: #555555;
+    color: #ff6600;
+    border-color: #ff6600;
+  }
+
+  .btn-export {
+    background-color: #555555;
+    border: 1px solid #ff6600;
+    color: #ff6600;
+  }
+
+  .btn-export:hover {
+    background-color: #ff6600;
+    color: #000000;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  th {
+    background-color: #ff6600;
+    color: #000000;
+    text-align: center;
+  }
+
+  td {
+    background-color: #222222;
+    color: #ff6600;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .action-btn {
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #ff6600;
+  }
+
+  .edit-btn {
+    background-color: #555555;
+    color: #ff6600;
+  }
+
+  .edit-btn:hover {
+    background-color: #ff6600;
+    color: #000000;
+  }
+
+  .delete-btn {
+    background-color: #ff6600;
+    color: #000000;
+  }
+
+  .delete-btn:hover {
+    background-color: #555555;
+    color: #ff6600;
+  }
+
+  @media (max-width: 768px) {
     .container {
-      background: white;
-      padding: 25px 35px;
-      border-radius: 15px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      width: 400px;
-      margin-bottom: 30px;
+      padding: 15px;
     }
-    h2 {
-      text-align: center;
-      color: #333;
-      margin-bottom: 15px;
+    table, th, td {
+      font-size: 0.85rem;
     }
-    label {
-      font-weight: 600;
-      display: block;
-      margin-top: 10px;
-    }
-    input {
-      width: 100%;
-      padding: 8px;
-      margin-top: 5px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-    }
-    button {
-      width: 100%;
-      margin-top: 15px;
-      padding: 10px;
-      background: #007bff;
-      border: none;
-      color: white;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 16px;
-    }
-    button:hover {
-      background: #0056b3;
-    }
-    table {
-      border-collapse: collapse;
-      width: 90%;
-      max-width: 800px;
-    }
-    th, td {
-      border: 1px solid #ccc;
-      padding: 8px;
-      text-align: center;
-    }
-    th {
-      background-color: #007bff;
-      color: white;
-    }
-    .action-btn {
-      background: #28a745;
-      color: white;
-      border: none;
-      padding: 5px 10px;
-      margin: 2px;
-      border-radius: 5px;
-      cursor: pointer;
-    }
-    .delete-btn {
-      background: #dc3545;
-    }
-    .action-btn:hover {
-      opacity: 0.8;
-    }
-  </style>
+  }
+</style>
 </head>
 <body>
 
-  <div class="container">
-    <h2>System Information Form</h2>
-    <label>System No:</label>
-    <input type="text" id="systemNo" placeholder="Enter system number">
+<div class="container">
+  <h2>System Information</h2>
+  <form id="systemForm" class="row g-3">
+    <div class="col-md-3">
+      <label>System No</label>
+      <input type="text" class="form-control" id="systemNo" placeholder="System number" required>
+    </div>
+    <div class="col-md-3">
+      <label>OS Version</label>
+      <input type="text" class="form-control" id="osVersion" placeholder="OS version" required>
+    </div>
+    <div class="col-md-3">
+      <label>Processor</label>
+      <input type="text" class="form-control" id="processor" placeholder="Processor info" required>
+    </div>
+    <div class="col-md-3">
+      <label>RAM (GB)</label>
+      <input type="text" class="form-control" id="ram" placeholder="RAM size" required>
+    </div>
+    <div class="col-md-3">
+      <label>Storage (GB)</label>
+      <input type="text" class="form-control" id="storage" placeholder="Storage size" required>
+    </div>
+    <div class="col-md-3">
+      <label>Problem</label>
+      <input type="text" class="form-control" id="problem" placeholder="Problem description">
+    </div>
+    <div class="col-md-3">
+      <label>Date</label>
+      <input type="date" class="form-control" id="date" required>
+    </div>
+    <div class="col-md-3">
+      <label>Area</label>
+      <input type="text" class="form-control" id="area" placeholder="Area/location">
+    </div>
+    <div class="col-12">
+      <label>Small Note</label>
+      <textarea class="form-control" id="note" rows="2" placeholder="Additional notes..."></textarea>
+    </div>
+    <div class="col-12 text-center mt-3">
+      <button type="submit" class="btn btn-add me-2">Add / Update</button>
+      <button type="button" class="btn btn-export" onclick="exportToExcel()">Export</button>
+    </div>
+  </form>
 
-    <label>OS Version:</label>
-    <input type="text" id="osVersion" placeholder="Enter OS version">
-
-    <label>Processor:</label>
-    <input type="text" id="processor" placeholder="Enter processor info">
-
-    <label>RAM (GB):</label>
-    <input type="text" id="ram" placeholder="Enter RAM size">
-
-    <label>Storage (GB):</label>
-    <input type="text" id="storage" placeholder="Enter storage size">
-
-    <button id="addBtn">Add / Update</button>
-    <button id="saveExcel">Save to Excel</button>
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle" id="systemTable">
+      <thead>
+        <tr>
+          <th>System No</th>
+          <th>OS Version</th>
+          <th>Processor</th>
+          <th>RAM</th>
+          <th>Storage</th>
+          <th>Problem</th>
+          <th>Date</th>
+          <th>Area</th>
+          <th>Note</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
   </div>
+</div>
 
-  <table id="dataTable" style="display:none;">
-    <thead>
-      <tr>
-        <th>System No</th>
-        <th>OS Version</th>
-        <th>Processor</th>
-        <th>RAM (GB)</th>
-        <th>Storage (GB)</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody></tbody>
-  </table>
+<script>
+const systemForm = document.getElementById('systemForm');
+const systemTable = document.getElementById('systemTable').getElementsByTagName('tbody')[0];
+let editIndex = -1;
 
-  <!-- SheetJS Library -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+systemForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const data = {
+    systemNo: document.getElementById('systemNo').value,
+    osVersion: document.getElementById('osVersion').value,
+    processor: document.getElementById('processor').value,
+    ram: document.getElementById('ram').value,
+    storage: document.getElementById('storage').value,
+    problem: document.getElementById('problem').value,
+    date: document.getElementById('date').value,
+    area: document.getElementById('area').value,
+    note: document.getElementById('note').value
+  };
 
-  <script>
-    const table = document.getElementById("dataTable");
-    const tbody = table.querySelector("tbody");
-    const dataList = [];
-    let editIndex = -1;
+  if (editIndex === -1) addRow(data);
+  else updateRow(data);
 
-    const clearForm = () => {
-      document.getElementById("systemNo").value = "";
-      document.getElementById("osVersion").value = "";
-      document.getElementById("processor").value = "";
-      document.getElementById("ram").value = "";
-      document.getElementById("storage").value = "";
-    };
+  systemForm.reset();
+  editIndex = -1;
+});
 
-    const renderTable = () => {
-      tbody.innerHTML = "";
-      dataList.forEach((data, index) => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-          <td>${data.systemNo}</td>
-          <td>${data.osVersion}</td>
-          <td>${data.processor}</td>
-          <td>${data.ram}</td>
-          <td>${data.storage}</td>
-          <td>
-            <button class="action-btn" onclick="editRow(${index})">Edit</button>
-            <button class="action-btn delete-btn" onclick="deleteRow(${index})">Delete</button>
-          </td>
-        `;
-        tbody.appendChild(row);
-      });
-      table.style.display = dataList.length ? "table" : "none";
-    };
+function addRow(data) {
+  const row = systemTable.insertRow();
+  row.innerHTML = `
+    <td>${data.systemNo}</td>
+    <td>${data.osVersion}</td>
+    <td>${data.processor}</td>
+    <td>${data.ram}</td>
+    <td>${data.storage}</td>
+    <td>${data.problem}</td>
+    <td>${data.date}</td>
+    <td>${data.area}</td>
+    <td>${data.note}</td>
+    <td>
+      <button class="action-btn edit-btn" onclick="editRow(this)">Edit</button>
+      <button class="action-btn delete-btn" onclick="deleteRow(this)">Delete</button>
+    </td>`;
+}
 
-    document.getElementById("addBtn").addEventListener("click", () => {
-      const systemNo = document.getElementById("systemNo").value.trim();
-      const osVersion = document.getElementById("osVersion").value.trim();
-      const processor = document.getElementById("processor").value.trim();
-      const ram = document.getElementById("ram").value.trim();
-      const storage = document.getElementById("storage").value.trim();
+function editRow(btn) {
+  const row = btn.closest('tr');
+  editIndex = row.rowIndex - 1;
+  const cells = row.cells;
+  document.getElementById('systemNo').value = cells[0].textContent;
+  document.getElementById('osVersion').value = cells[1].textContent;
+  document.getElementById('processor').value = cells[2].textContent;
+  document.getElementById('ram').value = cells[3].textContent;
+  document.getElementById('storage').value = cells[4].textContent;
+  document.getElementById('problem').value = cells[5].textContent;
+  document.getElementById('date').value = cells[6].textContent;
+  document.getElementById('area').value = cells[7].textContent;
+  document.getElementById('note').value = cells[8].textContent;
+}
 
-      if (!systemNo || !osVersion || !processor || !ram || !storage) {
-        alert("Please fill all fields!");
-        return;
-      }
+function updateRow(data) {
+  const row = systemTable.rows[editIndex];
+  row.cells[0].textContent = data.systemNo;
+  row.cells[1].textContent = data.osVersion;
+  row.cells[2].textContent = data.processor;
+  row.cells[3].textContent = data.ram;
+  row.cells[4].textContent = data.storage;
+  row.cells[5].textContent = data.problem;
+  row.cells[6].textContent = data.date;
+  row.cells[7].textContent = data.area;
+  row.cells[8].textContent = data.note;
+}
 
-      const record = { systemNo, osVersion, processor, ram, storage };
+function deleteRow(btn) {
+  const row = btn.closest('tr');
+  systemTable.deleteRow(row.rowIndex - 1);
+}
 
-      if (editIndex === -1) {
-        // Add new record
-        dataList.push(record);
-      } else {
-        // Update existing record
-        dataList[editIndex] = record;
-        editIndex = -1;
-        document.getElementById("addBtn").innerText = "Add / Update";
-      }
-
-      clearForm();
-      renderTable();
-    });
-
-    // Expose functions globally for buttons
-    window.editRow = (index) => {
-      const data = dataList[index];
-      document.getElementById("systemNo").value = data.systemNo;
-      document.getElementById("osVersion").value = data.osVersion;
-      document.getElementById("processor").value = data.processor;
-      document.getElementById("ram").value = data.ram;
-      document.getElementById("storage").value = data.storage;
-      editIndex = index;
-      document.getElementById("addBtn").innerText = "Update Record";
-    };
-
-    window.deleteRow = (index) => {
-      if (confirm("Are you sure you want to delete this record?")) {
-        dataList.splice(index, 1);
-        renderTable();
-      }
-    };
-
-    document.getElementById("saveExcel").addEventListener("click", () => {
-      if (dataList.length === 0) {
-        alert("No data to save!");
-        return;
-      }
-
-      const worksheetData = [
-        ["System No", "OS Version", "Processor", "RAM (GB)", "Storage (GB)"],
-        ...dataList.map(d => [d.systemNo, d.osVersion, d.processor, d.ram, d.storage])
-      ];
-
-      const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, "System Data");
-
-      XLSX.writeFile(workbook, "system_data.xlsx");
-    });
-  </script>
-
+function exportToExcel() {
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.table_to_sheet(document.querySelector('table'));
+  XLSX.utils.book_append_sheet(wb, ws, 'SystemData');
+  XLSX.writeFile(wb, 'system_data.xlsx');
+}
+</script>
 </body>
 </html>

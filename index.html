@@ -15,37 +15,24 @@ body {
   min-height:100vh;
   font-family: 'Orbitron', sans-serif;
   background: #000;
-color: #ffffff;    
+  color: #ffffff;    
   overflow-x:hidden;
   display:flex;
   flex-direction:column;
   align-items:center;
   padding:20px;
-  animation: bgGradient 15s infinite linear;
-  background-size: 400% 400%;
-}
-
-/* Animated Background Gradient */
-@keyframes bgGradient {
-  0%{background-position:0% 50%;}
-  50%{background-position:100% 50%;}
-  100%{background-position:0% 50%;}
-}
-body {
-  background: linear-gradient(-45deg, rgb(0, 0, 0), rgb(0, 0, 0), rgb(0, 0, 0), rgb(0, 0, 0));
 }
 
 /* Title animation */
 h1 {
   text-align:center;
   margin-bottom:25px;
-  font-size:20px;
+  font-size:2rem;
   background: linear-gradient(90deg, #0ff, #f0f, #0f0, #ff0);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: hueRotate 1s linear infinite;
 }
-
 @keyframes hueRotate{
   from { filter:hue-rotate(0deg);}
   to { filter:hue-rotate(360deg);}
@@ -53,14 +40,13 @@ h1 {
 
 /* Card glowing animation */
 .card {    
-    margin-top: 30%;
-    padding:50px;
-  background: rgba(0, 0, 0, 0.85);
-  border-radius:20px;
-  border:1px solid rgba(255,255,255,0.2);
-  padding:20px;
-  box-shadow: 0 0 30px #0ff, 0 0 60px #f0f;
-  transition: all 0.5s ease-in-out;
+    margin-top: 20px;
+    padding:20px;
+    background: rgba(0, 0, 0, 0.85);
+    border-radius:20px;
+    border:1px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 30px #0ff, 0 0 60px #f0f;
+    transition: all 0.5s ease-in-out;
 }
 .card:hover{
   box-shadow: 0 0 50px #0ff,0 0 80px #f0f;
@@ -68,7 +54,7 @@ h1 {
 }
 
 /* Input animation */
-.form-control {
+.form-control, textarea.form-control {
   background: rgba(100, 100, 100, 0.83);
   border:none;
   color:white;
@@ -130,25 +116,47 @@ tbody tr:hover{
 
   <div class="card p-4">
     <form id="systemForm" class="row g-3">
-      <div class="col-md-4"><input type="text" id="systemNo" class="form-control" placeholder="System No" required></div>
-      <div class="col-md-4"><input type="text" id="osVersion" class="form-control" placeholder="OS Version" required></div>
-      <div class="col-md-4"><input type="text" id="processor" class="form-control" placeholder="Processor" required></div>
-      <div class="col-md-6"><input type="text" id="ram" class="form-control" placeholder="RAM" required></div>
-      <div class="col-md-6"><input type="text" id="storage" class="form-control" placeholder="Storage" required></div>
-      <div class="col-12 text-center"><button type="submit" class="btn btn-gradient w-50">Add Entry</button></div>
-        <div class="col-12 text-center"><button href="ad.html" class="btn btn-gradient w-50">GO OLD</button></div>
+      <div class="col-md-3"><input type="text" id="systemNo" class="form-control" placeholder="System No" required></div>
+      <div class="col-md-3"><input type="text" id="osVersion" class="form-control" placeholder="OS Version" required></div>
+      <div class="col-md-3"><input type="text" id="processor" class="form-control" placeholder="Processor" required></div>
+      <div class="col-md-3"><input type="text" id="ram" class="form-control" placeholder="RAM" required></div>
+      <div class="col-md-3"><input type="text" id="storage" class="form-control" placeholder="Storage" required></div>
+      <div class="col-md-3"><input type="text" id="problem" class="form-control" placeholder="Problem"></div>
+      <div class="col-md-3"><input type="date" id="date" class="form-control"></div>
+      <div class="col-md-3"><input type="text" id="area" class="form-control" placeholder="Area"></div>
+      <div class="col-12"><textarea id="note" class="form-control" placeholder="Small Note" rows="2"></textarea></div>
+
+      <div class="col-12 text-center d-flex flex-column flex-md-row justify-content-center gap-3">
+        <button type="submit" class="btn btn-gradient w-50">Add Entry</button>
+        <a href="ad.html" class="btn btn-gradient w-50 text-center">Go Old Page</a>
+        <button type="button" id="exportExcel" class="btn btn-gradient w-50">Export to Excel</button>
+      </div>
     </form>
   </div>
 
   <div class="card mt-4 p-3 table-responsive">
     <table class="table table-dark table-hover align-middle text-center">
       <thead>
-        <tr><th>System No</th><th>OS Version</th><th>Processor</th><th>RAM</th><th>Storage</th><th>Actions</th></tr>
+        <tr>
+          <th>System No</th>
+          <th>OS Version</th>
+          <th>Processor</th>
+          <th>RAM</th>
+          <th>Storage</th>
+          <th>Problem</th>
+          <th>Date</th>
+          <th>Area</th>
+          <th>Note</th>
+          <th>Actions</th>
+        </tr>
       </thead>
       <tbody id="dataTable"></tbody>
     </table>
   </div>
 </div>
+
+<!-- SheetJS -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
 <script>
 const form=document.getElementById("systemForm");
@@ -157,65 +165,113 @@ let editingRow=null;
 
 form.addEventListener("submit",(e)=>{
   e.preventDefault();
-  const systemNo=document.getElementById("systemNo").value;
-  const osVersion=document.getElementById("osVersion").value;
-  const processor=document.getElementById("processor").value;
-  const ram=document.getElementById("ram").value;
-  const storage=document.getElementById("storage").value;
+  const data = {
+    systemNo: document.getElementById("systemNo").value,
+    osVersion: document.getElementById("osVersion").value,
+    processor: document.getElementById("processor").value,
+    ram: document.getElementById("ram").value,
+    storage: document.getElementById("storage").value,
+    problem: document.getElementById("problem").value,
+    date: document.getElementById("date").value,
+    area: document.getElementById("area").value,
+    note: document.getElementById("note").value
+  };
 
   if(editingRow){
-    editingRow.cells[0].innerText=systemNo;
-    editingRow.cells[1].innerText=osVersion;
-    editingRow.cells[2].innerText=processor;
-    editingRow.cells[3].innerText=ram;
-    editingRow.cells[4].innerText=storage;
+    const cells = editingRow.cells;
+    cells[0].innerText = data.systemNo;
+    cells[1].innerText = data.osVersion;
+    cells[2].innerText = data.processor;
+    cells[3].innerText = data.ram;
+    cells[4].innerText = data.storage;
+    cells[5].innerText = data.problem;
+    cells[6].innerText = data.date;
+    cells[7].innerText = data.area;
+    cells[8].innerText = data.note;
     editingRow=null;
   }else{
     const newRow=tableBody.insertRow();
-    newRow.innerHTML=`<td>${systemNo}</td>
-    <td>${osVersion}</td>
-    <td>${processor}</td>
-    <td>${ram}</td>
-    <td>${storage}</td>
-    <td>
-      <button class="action-btn" onclick="editRow(this)">Edit</button>
-      <button class="action-btn" onclick="deleteRow(this)">Delete</button>
-    </td>`;
+    newRow.innerHTML=`<td>${data.systemNo}</td>
+      <td>${data.osVersion}</td>
+      <td>${data.processor}</td>
+      <td>${data.ram}</td>
+      <td>${data.storage}</td>
+      <td>${data.problem}</td>
+      <td>${data.date}</td>
+      <td>${data.area}</td>
+      <td>${data.note}</td>
+      <td>
+        <button class="action-btn" onclick="editRow(this)">Edit</button>
+        <button class="action-btn" onclick="deleteRow(this)">Delete</button>
+      </td>`;
   }
   form.reset();
   saveToLocalStorage();
 });
 
-function deleteRow(btn){btn.parentElement.parentElement.remove();saveToLocalStorage();}
 function editRow(btn){
   editingRow=btn.parentElement.parentElement;
-  document.getElementById("systemNo").value=editingRow.cells[0].innerText;
-  document.getElementById("osVersion").value=editingRow.cells[1].innerText;
-  document.getElementById("processor").value=editingRow.cells[2].innerText;
-  document.getElementById("ram").value=editingRow.cells[3].innerText;
-  document.getElementById("storage").value=editingRow.cells[4].innerText;
+  const cells = editingRow.cells;
+  document.getElementById("systemNo").value = cells[0].innerText;
+  document.getElementById("osVersion").value = cells[1].innerText;
+  document.getElementById("processor").value = cells[2].innerText;
+  document.getElementById("ram").value = cells[3].innerText;
+  document.getElementById("storage").value = cells[4].innerText;
+  document.getElementById("problem").value = cells[5].innerText;
+  document.getElementById("date").value = cells[6].innerText;
+  document.getElementById("area").value = cells[7].innerText;
+  document.getElementById("note").value = cells[8].innerText;
 }
+
+function deleteRow(btn){ 
+  btn.parentElement.parentElement.remove(); 
+  saveToLocalStorage(); 
+}
+
 function saveToLocalStorage(){
   const data=[];
-  document.querySelectorAll("#dataTable tr").forEach(row=>data.push(Array.from(row.cells).slice(0,5).map(td=>td.innerText)));
+  document.querySelectorAll("#dataTable tr").forEach(row=>{
+    data.push(Array.from(row.cells).slice(0,9).map(td=>td.innerText));
+  });
   localStorage.setItem("systemData",JSON.stringify(data));
 }
+
 function loadFromLocalStorage(){
   const saved=JSON.parse(localStorage.getItem("systemData")||"[]");
   saved.forEach(rowData=>{
     const newRow=tableBody.insertRow();
     newRow.innerHTML=`<td>${rowData[0]}</td>
-    <td>${rowData[1]}</td>
-    <td>${rowData[2]}</td>
-    <td>${rowData[3]}</td>
-    <td>${rowData[4]}</td>
-    <td>
-      <button class="action-btn" onclick="editRow(this)">Edit</button>
-      <button class="action-btn" onclick="deleteRow(this)">Delete</button>
-    </td>`;
+      <td>${rowData[1]}</td>
+      <td>${rowData[2]}</td>
+      <td>${rowData[3]}</td>
+      <td>${rowData[4]}</td>
+      <td>${rowData[5]}</td>
+      <td>${rowData[6]}</td>
+      <td>${rowData[7]}</td>
+      <td>${rowData[8]}</td>
+      <td>
+        <button class="action-btn" onclick="editRow(this)">Edit</button>
+        <button class="action-btn" onclick="deleteRow(this)">Delete</button>
+      </td>`;
   });
 }
 loadFromLocalStorage();
+
+// Export to Excel
+document.getElementById("exportExcel").addEventListener("click", ()=>{
+  const table = document.getElementById("dataTable");
+  if(table.rows.length === 0){ alert("No data to export!"); return; }
+
+  const worksheetData = [
+    ["System No","OS Version","Processor","RAM","Storage","Problem","Date","Area","Note"],
+    ...Array.from(table.rows).map(row => Array.from(row.cells).slice(0,9).map(td => td.innerText))
+  ];
+
+  const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "SystemData");
+  XLSX.writeFile(workbook, "system_data.xlsx");
+});
 </script>
 </body>
 </html>
